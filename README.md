@@ -1,53 +1,306 @@
-# 🌾 Dashboard de Monitoramento de Sensores Agrícolas
+# 🌾 Dashboard - Sensores Fazenda
 
-Dashboard interativo desenvolvido em Python com Streamlit para visualização e análise de dados de sensores em fazendas. Conecta-se ao banco de dados Oracle FIAP com fallback automático para CSV.
+Dashboard interativo para monitoramento de sensores agrícolas desenvolvido em Streamlit com dados do Oracle Database.
 
-## ✨ Características
+## 🎯 Funcionalidades
 
-### 📊 Visualizações Interativas
-- **Umidade do Solo**: Histograma de distribuição com indicadores de alerta
-- **pH do Solo**: Box plot por tipo de cultura com classificação ácido/neutro/alcalino
-- **Temperatura**: Scatter plot correlacionando temperatura vs umidade do ar
-- **Estimativa de P e K**: Análise qualitativa baseada em indicadores indiretos (pH, NDVI, fertilizante, produtividade)
-- **Saúde das Culturas**: Índice NDVI com visualização por tipo de cultura e status de doença
+### 📊 Visualizações
+- **Umidade do Solo**: Distribuição e evolução temporal
+- **pH do Solo**: Análise por tipo de cultura
+- **Temperatura e Umidade**: Correlações e padrões
+- **Nutrientes P e K**: Estimação indireta baseada em indicadores
 
-### 💧 Análise de Irrigação
-- Distribuição de tipos de irrigação (Drip, Sprinkler, Manual, None)
-- Produtividade média por tipo de sistema
-- Sugestões inteligentes baseadas em: umidade, precipitação, temperatura, humidade do ar
-- Sistema de alertas: 🔴 Urgente | 🟡 Moderada | 🟢 Opcional
+### 💧 Irrigação
+- Sugestões automáticas baseadas em clima
+- Status por tipo de irrigação
+- Análise de eficiência produtiva
 
-### 🔬 Estimativa de Nutrientes (P e K)
-- Análise **qualitativa** baseada em indicadores:
-  - pH do solo (principal fator - 40% do peso)
-  - NDVI (saúde da planta - 25-30%)
-  - Tipo de fertilizante (20-25%)
-  - Produtividade (10%)
-- Classificação: 🔴 Baixo | 🟡 Médio | 🟢 Alto
-- **⚠️ Não substitui análise química laboratorial** - Use como triagem
+### 🧪 Análise de Nutrientes
+- Estimação indireta de P (Fósforo) e K (Potássio)
+- Indicadores: pH, NDVI, fertilizante, produtividade
+- Níveis: Baixo, Médio, Alto
 
-### 🗄️ Banco de Dados
-- **Conexão Oracle**: Automática com credenciais pré-configuradas
-- **Fallback CSV**: Se Oracle não estiver disponível, usa `sensores_fazenda.csv`
-- **Modo Thin**: Sem necessidade de Oracle Instant Client instalado
+### 🔍 Filtros Interativos
+- Por região geográfica
+- Por tipo de cultura
+- Contadores em tempo real
 
-## 🚀 Início Rápido
+## 🚀 Quick Start
 
-### 1. Instalação de Dependências
+### 1. Pré-requisitos
+- Python 3.11+
+- Pip ou Conda
+- Acesso ao Oracle Database (ou usar CSV local)
+
+### 2. Instalação
 ```bash
-# Na pasta do projeto
+# Clonar/preparar projeto
+cd trabalho-fase-3
+
+# Criar virtual environment
+python -m venv venv
+venv\Scripts\activate
+
+# Instalar dependências
+pip install -r requirements.txt
+
+# Configurar ambiente
+cp .env.example .env
+```
+
+### 3. Executar
+```bash
+# Dashboard
+streamlit run dashboard.py
+
+# Acesse: http://localhost:8501
+```
+
+## 📋 Estrutura de Arquivos
+
+```
+├── dashboard.py              # 🎨 Interface Streamlit
+├── db_connection.py          # 🗄️ Conexão Oracle
+├── helpers.py                # 🛠️ Funções utilitárias
+├── analyze_data.py           # 📈 Análise estatística
+├── test_setup.py             # ✅ Testes de config
+├── requirements.txt          # 📦 Dependências
+├── .env.example              # ⚙️ Variáveis exemplo
+├── README.md                 # 📖 Este arquivo
+├── ESTRUTURA.md              # 🗂️ Estrutura detalhada
+└── data/
+    └── sensores_fazenda.csv  # 📊 Dataset
+```
+
+Ver [ESTRUTURA.md](ESTRUTURA.md) para detalhes completos.
+
+## 🔧 Configuração
+
+### Variáveis de Ambiente
+
+Criar arquivo `.env`:
+```bash
+cp .env.example .env
+```
+
+Conteúdo (já com defaults):
+```env
+# Oracle Database
+ORACLE_HOST=oracle.fiap.com.br
+ORACLE_PORT=1521
+ORACLE_SID=ORCL
+ORACLE_USERNAME=RM567255
+ORACLE_PASSWORD=261191
+
+# Application
+ENVIRONMENT=development
+LOG_LEVEL=INFO
+CACHE_TTL=300
+```
+
+### Conexão Oracle vs CSV
+
+**Dashboard**:
+- Checkbox na sidebar: "Conectar ao Banco Oracle"
+- Padrão: **Ativado** (tenta Oracle, fallback para CSV)
+
+**Fallback automático**:
+- Se Oracle falhar → usa `sensores_fazenda.csv` (500 registros)
+
+## 📊 Metodologia de P e K
+
+### Estimação de Fósforo (P) e Potássio (K)
+
+Baseado em 4 indicadores indiretos:
+
+| Indicador | Peso | Descrição |
+|-----------|------|-----------|
+| **pH do Solo** | 40% | Ideal: 6.0-7.0 afeta disponibilidade |
+| **NDVI** | 30% | Saúde da planta indica nutrição |
+| **Fertilizante** | 20% | Tipo: Inorgânico (↑), Mixed, Organic (↓) |
+| **Produtividade** | 10% | Yield reflete nutrição geral |
+
+### Classificação
+- 🔴 **Baixo**: Score < 1.7
+- 🟡 **Médio**: Score 1.7 - 2.3
+- 🟢 **Alto**: Score > 2.3
+
+### ⚠️ Importante
+**Estas são estimativas qualitativas**, não medições químicas diretas!
+Sempre realizar análise laboratorial para decisões de fertilização.
+
+## 💻 Como Usar
+
+### Dashboard
+
+1. **Acessar**: http://localhost:8501
+2. **Conectar ao Oracle**: Marcar checkbox na sidebar
+3. **Filtrar**:
+   - Selecionar região
+   - Selecionar tipo de cultura
+4. **Explorar**:
+   - Abas: Umidade, pH, Temperatura, Nutrientes
+   - Tabelas interativas
+   - Gráficos com hover
+
+### Análise Estatística
+```bash
+python analyze_data.py
+```
+
+Produz relatório com:
+- Estatísticas por região
+- Análise de irrigação
+- Recomendações prioritárias
+
+### Testar Configuração
+```bash
+python test_setup.py
+```
+
+Valida:
+- ✓ Imports necessários
+- ✓ Conexão Oracle
+- ✓ Arquivo CSV
+
+## 📈 Dados
+
+### Dataset: sensores_fazenda.csv
+- **500 registros** de fazendas
+- **22 parâmetros** por registro
+- Formato: CSV com headers
+
+### Colunas
+```
+farm_id, region, crop_type, soil_moisture_%, soil_pH,
+temperature_C, rainfall_mm, humidity_%, sunlight_hours,
+irrigation_type, fertilizer_type, pesticide_usage_ml,
+sowing_date, harvest_date, total_days, yield_kg_per_hectare,
+sensor_id, timestamp, latitude, longitude, NDVI_index,
+crop_disease_status
+```
+
+## � Conexão Oracle
+
+### Credenciais
+```
+Servidor: oracle.fiap.com.br:1521/ORCL
+Usuário: RM567255
+Senha: 261191
+```
+
+### Tabela
+```sql
+SELECT * FROM SENSORES;  -- 500 registros, 22 colunas
+```
+
+### Troubleshooting
+```bash
+# Testar conexão
+python test_setup.py
+
+# Se falhar: usar CSV (fallback automático)
+```
+
+## 📦 Dependências
+
+```txt
+streamlit>=1.35.0          # Interface web
+pandas>=2.1.0              # Manipulação de dados
+numpy>=1.23.0              # Operações numéricas
+plotly>=5.18.0             # Gráficos interativos
+oracledb>=3.0.0            # Conexão Oracle (Thin Mode)
+python-dotenv>=1.0.0       # Variáveis de ambiente
+statsmodels>=0.14.0        # Análise estatística
+scikit-learn>=1.0.0        # Machine learning
+```
+
+Instalar todas:
+```bash
 pip install -r requirements.txt
 ```
 
-### 2. Executar o Dashboard
-```bash
-streamlit run app.py
+## 🎨 Customizações
+
+### Mudar Padrão para CSV
+Em `dashboard.py`:
+```python
+use_database = st.sidebar.checkbox("Conectar ao Banco Oracle", value=False)
 ```
 
-O dashboard abrirá automaticamente em: **http://localhost:8501**
+### Ajustar Thresholds de Irrigação
+Em `helpers.py`, função `calculate_irrigation_suggestion()`:
+```python
+if moisture < 20:  # ← Mudar limites aqui
+```
 
-### 3. Executar Análise de Dados
+### Modificar Pesos de Nutrientes
+Em `helpers.py`, função `estimate_nutrients()`:
+```python
+p_score = (ph_score * 0.4 +      # ← Ajustar pesos
+           ndvi_score * 0.3 + ...)
+```
+
+## 📝 Comandos Úteis
+
 ```bash
+# Ativar ambiente virtual
+venv\Scripts\activate
+
+# Instalar/atualizar pacotes
+pip install -r requirements.txt
+pip install pandas --upgrade
+
+# Rodar dashboard
+streamlit run dashboard.py
+
+# Limpar cache Streamlit
+streamlit cache clear
+
+# Ver logs
+type logs\app.log
+
+# Testar configuração
+python test_setup.py
+
+# Análise estatística
+python analyze_data.py
+```
+
+## 🐛 Troubleshooting
+
+| Problema | Solução |
+|----------|---------|
+| `ModuleNotFoundError: oracledb` | `pip install oracledb` |
+| Conexão Oracle falha | Executar `python test_setup.py` |
+| CSV não encontrado | Confirmar `sensores_fazenda.csv` na raiz |
+| Streamlit não inicia | Verificar: `pip list \| find "streamlit"` |
+| Cache antigo | `streamlit cache clear` |
+
+## 🔐 Segurança
+
+⚠️ **Nunca commit** `.env` com credenciais!
+
+- `.env` está no `.gitignore`
+- Usar `.env.example` como template
+- Credenciais em variáveis de ambiente
+
+## 📞 Suporte
+
+Em caso de dúvidas:
+1. Consultar [ESTRUTURA.md](ESTRUTURA.md)
+2. Executar `python test_setup.py`
+3. Verificar logs em `logs/app.log`
+
+## 📄 Licença
+
+Projeto educacional - FIAP 2024
+
+---
+
+**Versão**: 2.0  
+**Última atualização**: Novembro 2024  
+**Status**: ✅ Em funcionamento
 python analyze_data.py
 ```
 

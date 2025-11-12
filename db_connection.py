@@ -1,17 +1,42 @@
+"""
+db_connection.py - Gerenciamento de conexão com Oracle Database
+
+Fornece:
+- Classe OracleConnection para gerenciar conexões
+- Fallback automático para CSV
+- Transformação automática de tipos e nomes de colunas
+"""
+
 import oracledb
 import pandas as pd
-import os
 from typing import Optional
+from pathlib import Path
+from dotenv import load_dotenv
+import os
+
+# Carregar variáveis de ambiente
+load_dotenv()
+
+# Configurações Oracle
+ORACLE_HOST = os.getenv("ORACLE_HOST", "oracle.fiap.com.br")
+ORACLE_PORT = int(os.getenv("ORACLE_PORT", "1521"))
+ORACLE_SID = os.getenv("ORACLE_SID", "ORCL")
+ORACLE_USERNAME = os.getenv("ORACLE_USERNAME", "RM567255")
+ORACLE_PASSWORD = os.getenv("ORACLE_PASSWORD", "261191")
+
+# Path para CSV
+CSV_FILE = Path(__file__).parent / "sensores_fazenda.csv"
+
 
 class OracleConnection:
     """Classe para gerenciar conexão com banco de dados Oracle"""
     
     def __init__(self):
-        self.username = "RM567255"
-        self.password = "261191"
-        self.host = "oracle.fiap.com.br"
-        self.port = 1521
-        self.sid = "ORCL"
+        self.username = ORACLE_USERNAME
+        self.password = ORACLE_PASSWORD
+        self.host = ORACLE_HOST
+        self.port = ORACLE_PORT
+        self.sid = ORACLE_SID
         self.connection = None
         
     def connect(self) -> bool:
@@ -121,7 +146,7 @@ class OracleConnection:
             print(f"✗ Erro ao buscar leituras recentes: {e}")
             return None
 
-def get_data_from_csv(filepath: str = "sensores_fazenda.csv") -> pd.DataFrame:
+def get_data_from_csv(filepath: Path = CSV_FILE) -> Optional[pd.DataFrame]:
     """
     Carrega dados do arquivo CSV como fallback
     Args:
@@ -130,8 +155,12 @@ def get_data_from_csv(filepath: str = "sensores_fazenda.csv") -> pd.DataFrame:
         pd.DataFrame: DataFrame com os dados dos sensores
     """
     try:
+        if not filepath.exists():
+            print(f"⚠ CSV não encontrado: {filepath}")
+            return None
+        
         df = pd.read_csv(filepath)
-        print(f"✓ Dados carregados do CSV: {len(df)} registros")
+        print(f"✓ CSV carregado: {len(df)} registros")
         return df
     except Exception as e:
         print(f"✗ Erro ao carregar CSV: {e}")

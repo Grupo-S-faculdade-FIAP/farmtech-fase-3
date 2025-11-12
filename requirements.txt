@@ -1,7 +1,30 @@
+# ============================================================================
+# Dashboard - Sensores Fazenda
+# Requirements.txt - Dependências do Projeto
+# ============================================================================
+
+# Framework Web
 streamlit>=1.35.0
+
+# Data Processing
 pandas>=2.1.0
+numpy>=1.23.0
+
+# Visualização
 plotly>=5.18.0
+
+# Database
 oracledb>=3.0.0
+
+# Environment
 python-dotenv>=1.0.0
+
+# Análise Estatística
 statsmodels>=0.14.0
 scikit-learn>=1.0.0
+
+# Optional: Para desenvolvimento
+# pytest>=7.0.0
+# pytest-cov>=4.0.0
+# black>=23.0.0
+# flake8>=6.0.0
